@@ -1144,6 +1144,18 @@ import torch
 def mark_finished_beams(token_ids, finished_flags, end_token_id):
     return finished_flags | (token_ids == end_token_id)
 
-# Step 80 - select_best_finished_beam (not yet solved)
-# TODO: implement
+# Step 80 - select_best_finished_beam
+def select_best_finished_beam(finished_sequences, finished_scores, alpha):
+    normalized_scores = []
+
+    for sequence, score in zip(finished_sequences, finished_scores):
+        length_penalty = compute_length_penalty(len(sequence), alpha)
+        normalized_scores.append(score / length_penalty)
+
+    best_idx = max(range(len(normalized_scores)), key=lambda i: normalized_scores[i])
+
+    return {
+        'sequence': finished_sequences[best_idx],
+        'score': float(normalized_scores[best_idx])
+    }
 
